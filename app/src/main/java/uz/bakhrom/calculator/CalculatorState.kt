@@ -1,6 +1,7 @@
 package uz.bakhrom.calculator
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.listSaver
@@ -26,6 +27,9 @@ class CalculatorState(
     /** Xato xabari (masalan, nolga bo'lish). */
     var error by mutableStateOf<String?>(null)
         private set
+
+    /** "=" muvaffaqiyatli bosilganda chaqiriladi: (ifoda, natija). */
+    var onEvaluated: (expression: String, result: String) -> Unit = { _, _ -> }
 
     /** Yakuniy natija ko'rsatilyaptimi (keyingi raqam yangi ifodani boshlaydi). */
     private var showingResult = false
@@ -56,6 +60,14 @@ class CalculatorState(
                 else -> Unit
             }
         }
+    }
+
+    /** Tarixdagi yozuv tanlanganda uning natijasini ekranga qaytaradi. */
+    fun restore(expression: String, result: String) {
+        history = expression
+        error = null
+        input = result
+        showingResult = true
     }
 
     private fun appendDigit(key: CalcKey) {
@@ -134,10 +146,13 @@ class CalculatorState(
         if (input.isEmpty() || showingResult) return
         when (val result = ExpressionEvaluator.evaluate(input)) {
             is EvalResult.Success -> {
-                history = input
-                startFresh(ExpressionEvaluator.format(result.value))
+                val expression = input
+                val formatted = ExpressionEvaluator.format(result.value)
+                history = expression
+                startFresh(formatted)
                 showingResult = true
                 error = null
+                onEvaluated(expression, formatted)
             }
             is EvalResult.Failure -> error = result.message
         }
@@ -163,5 +178,10 @@ class CalculatorState(
 }
 
 @Composable
-fun rememberCalculatorState(): CalculatorState =
-    rememberSaveable(saver = CalculatorState.Saver) { CalculatorState() }
+fun rememberCalculatorState(
+    onEvaluated: (expression: String, result: String) -> Unit = { _, _ -> },
+): CalculatorState {
+    val state = rememberSaveable(saver = CalculatorState.Saver) { CalculatorState() }
+    SideEffect { state.onEvaluated = onEvaluated }
+    return state
+}

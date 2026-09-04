@@ -11,12 +11,22 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,30 +35,185 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import uz.bakhrom.calculator.CalcKey
 import uz.bakhrom.calculator.CalculatorState
 import uz.bakhrom.calculator.rememberCalculatorState
+import uz.bakhrom.data.HistoryEntry
 import uz.bakhrom.ui.theme.CalculatorTheme
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @Composable
-fun CalculatorScreen(modifier: Modifier = Modifier) {
-    val state = rememberCalculatorState()
+fun CalculatorScreen(
+    modifier: Modifier = Modifier,
+    viewModel: CalculatorViewModel = viewModel(),
+) {
+    val history by viewModel.history.collectAsStateWithLifecycle()
+    CalculatorScreen(
+        history = history,
+        onEvaluated = viewModel::save,
+        onDeleteEntry = viewModel::remove,
+        onClearHistory = viewModel::clear,
+        modifier = modifier,
+    )
+}
+
+@Composable
+fun CalculatorScreen(
+    history: List<HistoryEntry>,
+    onEvaluated: (expression: String, result: String) -> Unit,
+    onDeleteEntry: (HistoryEntry) -> Unit,
+    onClearHistory: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val state = rememberCalculatorState(onEvaluated = onEvaluated)
+    var showHistory by rememberSaveable { mutableStateOf(false) }
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Display(
-            state = state,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
+        TopBar(
+            showHistory = showHistory,
+            canClear = history.isNotEmpty(),
+            onToggleHistory = { showHistory = !showHistory },
+            onClearHistory = onClearHistory,
+            modifier = Modifier.fillMaxWidth(),
         )
+        if (showHistory) {
+            HistoryList(
+                entries = history,
+                onSelect = { entry ->
+                    state.restore(entry.expression, entry.result)
+                    showHistory = false
+                },
+                onDelete = onDeleteEntry,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            )
+        } else {
+            Display(
+                state = state,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            )
+        }
         Keypad(
             onKey = state::onKey,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+@Composable
+private fun TopBar(
+    showHistory: Boolean,
+    canClear: Boolean,
+    onToggleHistory: () -> Unit,
+    onClearHistory: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showHistory && canClear) {
+            TextButton(onClick = onClearHistory) {
+                Text(text = "Tozalash", color = MaterialTheme.colorScheme.error)
+            }
+        }
+        TextButton(onClick = onToggleHistory) {
+            Text(text = if (showHistory) "Yopish" else "Tarix")
+        }
+    }
+}
+
+@Composable
+private fun HistoryList(
+    entries: List<HistoryEntry>,
+    onSelect: (HistoryEntry) -> Unit,
+    onDelete: (HistoryEntry) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (entries.isEmpty()) {
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            Text(
+                text = "Tarix hozircha bo‘sh",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        return
+    }
+
+    val formatter = remember { SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault()) }
+    LazyColumn(modifier = modifier) {
+        items(items = entries, key = { it.id }) { entry ->
+            HistoryRow(
+                entry = entry,
+                time = formatter.format(Date(entry.createdAt)),
+                onSelect = { onSelect(entry) },
+                onDelete = { onDelete(entry) },
+            )
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        }
+    }
+}
+
+@Composable
+private fun HistoryRow(
+    entry: HistoryEntry,
+    time: String,
+    onSelect: () -> Unit,
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onSelect)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = entry.expression,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+            )
+            Text(
+                text = "= ${entry.result}",
+                style = MaterialTheme.typography.headlineSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+            )
+            Text(
+                text = time,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            )
+        }
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(percent = 50))
+                .clickable(onClick = onDelete),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = "✕",
+                fontSize = 18.sp,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
     }
 }
 
@@ -175,6 +340,14 @@ private fun KeyButton(key: CalcKey, onClick: () -> Unit, modifier: Modifier = Mo
 @Composable
 private fun CalculatorScreenPreview() {
     CalculatorTheme {
-        CalculatorScreen()
+        CalculatorScreen(
+            history = listOf(
+                HistoryEntry(id = 1, expression = "12+8×2", result = "28"),
+                HistoryEntry(id = 2, expression = "144÷12", result = "12"),
+            ),
+            onEvaluated = { _, _ -> },
+            onDeleteEntry = {},
+            onClearHistory = {},
+        )
     }
 }
