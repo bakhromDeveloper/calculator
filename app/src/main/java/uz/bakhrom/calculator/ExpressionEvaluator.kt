@@ -1,4 +1,4 @@
-package uz.app.myapplication.calculator
+package uz.bakhrom.calculator
 
 import java.math.BigDecimal
 import java.math.MathContext

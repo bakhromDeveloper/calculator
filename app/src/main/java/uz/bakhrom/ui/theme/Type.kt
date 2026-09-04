@@ -1,4 +1,4 @@
-package uz.app.myapplication.ui.theme
+package uz.bakhrom.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

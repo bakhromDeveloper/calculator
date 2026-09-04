@@ -4,13 +4,13 @@ plugins {
 }
 
 android {
-    namespace = "uz.app.myapplication"
+    namespace = "uz.bakhrom"
     compileSdk {
         version = release(37)
     }
 
     defaultConfig {
-        applicationId = "uz.app.myapplication"
+        applicationId = "uz.bakhrom"
         minSdk = 24
         targetSdk = 37
         versionCode = 1

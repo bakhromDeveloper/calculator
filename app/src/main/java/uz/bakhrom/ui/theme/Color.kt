@@ -1,4 +1,4 @@
-package uz.app.myapplication.ui.theme
+package uz.bakhrom.ui.theme
 
 import androidx.compose.ui.graphics.Color
 

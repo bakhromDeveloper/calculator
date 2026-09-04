@@ -1,10 +1,10 @@
-package uz.app.myapplication
+package uz.bakhrom
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
-import uz.app.myapplication.calculator.CalcKey
-import uz.app.myapplication.calculator.CalculatorState
+import uz.bakhrom.calculator.CalcKey
+import uz.bakhrom.calculator.CalculatorState
 
 class CalculatorStateTest {
 

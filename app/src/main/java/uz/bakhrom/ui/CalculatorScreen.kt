@@ -1,4 +1,4 @@
-package uz.app.myapplication.ui
+package uz.bakhrom.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -25,10 +25,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import uz.app.myapplication.calculator.CalcKey
-import uz.app.myapplication.calculator.CalculatorState
-import uz.app.myapplication.calculator.rememberCalculatorState
-import uz.app.myapplication.ui.theme.MyApplicationTheme
+import uz.bakhrom.calculator.CalcKey
+import uz.bakhrom.calculator.CalculatorState
+import uz.bakhrom.calculator.rememberCalculatorState
+import uz.bakhrom.ui.theme.CalculatorTheme
 
 @Composable
 fun CalculatorScreen(modifier: Modifier = Modifier) {
@@ -174,7 +174,7 @@ private fun KeyButton(key: CalcKey, onClick: () -> Unit, modifier: Modifier = Mo
 @Preview(showBackground = true)
 @Composable
 private fun CalculatorScreenPreview() {
-    MyApplicationTheme {
+    CalculatorTheme {
         CalculatorScreen()
     }
 }

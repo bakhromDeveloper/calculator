@@ -1,4 +1,4 @@
-package uz.app.myapplication.calculator
+package uz.bakhrom.calculator
 
 /** Kalkulyator klaviaturasidagi bitta tugma. */
 enum class CalcKey(val label: String, val kind: Kind) {

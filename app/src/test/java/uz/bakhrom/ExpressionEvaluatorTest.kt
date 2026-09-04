@@ -1,10 +1,10 @@
-package uz.app.myapplication
+package uz.bakhrom
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import uz.app.myapplication.calculator.EvalResult
-import uz.app.myapplication.calculator.ExpressionEvaluator
+import uz.bakhrom.calculator.EvalResult
+import uz.bakhrom.calculator.ExpressionEvaluator
 
 class ExpressionEvaluatorTest {
 
