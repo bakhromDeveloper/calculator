@@ -11,7 +11,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "uz.bakhrom"
+        applicationId = "uz.bakhrom.calculator"
         minSdk = 24
         targetSdk = 37
         versionCode = 1
