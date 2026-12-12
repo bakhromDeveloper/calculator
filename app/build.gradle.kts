@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "uz.bakhrom"
+    namespace = "uz.bakhrom.calculator"
     compileSdk {
         version = release(37)
     }
